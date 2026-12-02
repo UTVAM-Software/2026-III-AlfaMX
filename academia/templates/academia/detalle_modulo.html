@@ -1,200 +1,35 @@
-
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Módulo: {{ modulo.nombre }} - Alfabetiza MX</title>
-
-    <style>
-        :root {
-            --verde: #087f5b;
-            --verde-oscuro: #075b45;
-            --rosa: #d6336c;
-            --fondo: #f2fbf8;
-            --texto: #18212f;
-            --texto-secundario: #64748b;
-            --blanco: #ffffff;
-            --borde: #dcece6;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            min-height: 100vh;
-            margin: 0;
-            padding: 30px 20px;
-            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-            color: var(--texto);
-            background:
-                radial-gradient(circle at top left, #e0f5eb, transparent 35%),
-                radial-gradient(circle at top right, #fce7ef, transparent 35%),
-                var(--fondo);
-            text-align: center;
-        }
-
-        header {
-            max-width: 900px;
-            margin: 0 auto 30px;
-            padding: 35px 25px;
-            color: var(--blanco);
-            background: linear-gradient(115deg, var(--verde-oscuro), var(--verde), var(--rosa));
-            border-radius: 22px;
-            box-shadow: 0 10px 25px rgba(7, 91, 69, 0.15);
-        }
-
-        header h1 {
-            margin: 0 0 10px;
-            font-size: clamp(24px, 4vw, 36px);
-        }
-
-        header p {
-            margin: 0;
-            color: #f8fafc;
-            font-size: 16px;
-        }
-
-        .btn-back {
-            display: inline-block;
-            margin-bottom: 22px;
-            padding: 12px 22px;
-            color: var(--blanco);
-            background: var(--verde-oscuro);
-            border-radius: 14px;
-            text-decoration: none;
-            font-weight: bold;
-            transition: 0.2s ease;
-        }
-
-        .btn-back:hover {
-            background: var(--verde);
-            transform: translateY(-2px);
-        }
-
-        .lessons-container {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            width: 100%;
-            max-width: 850px;
-            margin: 0 auto;
-        }
-
-        .lesson-card {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-            padding: 22px 24px;
-            background: var(--blanco);
-            border: 1px solid var(--borde);
-            border-radius: 20px;
-            box-shadow: 0 5px 18px rgba(17, 65, 51, 0.07);
-            text-align: left;
-            transition: 0.2s ease;
-        }
-
-        .lesson-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(17, 65, 51, 0.12);
-        }
-
-        .lesson-card h3 {
-            margin: 0 0 6px;
-            color: var(--verde-oscuro);
-            font-size: 20px;
-        }
-
-        .lesson-card p {
-            margin: 0;
-            color: var(--texto-secundario);
-            font-size: 14px;
-        }
-
-        .btn-start {
-            display: inline-block;
-            padding: 12px 18px;
-            color: var(--blanco);
-            background: linear-gradient(110deg, var(--verde), #159a77);
-            border-radius: 13px;
-            text-decoration: none;
-            font-weight: bold;
-            white-space: nowrap;
-            transition: 0.2s ease;
-        }
-
-        .btn-start:hover {
-            background: var(--verde-oscuro);
-            transform: translateY(-2px);
-        }
-
-        a:focus-visible {
-            outline: 3px solid #f0b429;
-            outline-offset: 3px;
-        }
-
-        @media (max-width: 600px) {
-            body {
-                padding: 20px 14px;
-            }
-
-            header {
-                padding: 25px 18px;
-                border-radius: 18px;
-            }
-
-            .lesson-card {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 16px;
-                padding: 20px;
-            }
-
-            .btn-start {
-                width: 100%;
-                text-align: center;
-                white-space: normal;
-            }
-
-            .btn-back {
-                max-width: 100%;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <a href="{% url 'home' %}" class="btn-back">← Volver al Inicio</a>
-
-    <header>
-        <h1>Módulo: {{ modulo.nombre }}</h1>
-        <p>Explora las lecciones y actividades de este bloque</p>
-    </header>
-
-    <div class="lessons-container">
-        {% for leccion in lecciones %}
-            <div class="lesson-card">
-                <div>
-                    <h3>{{ leccion.titulo }}</h3>
-                    <p>Nivel de dificultad: {{ leccion.nivel }}</p>
-                </div>
-
-                <!-- Busca la primera actividad vinculada a esta lección para iniciarla -->
-                {% with primera_actividad=leccion.actividades.first %}
-                    {% if primera_actividad %}
-                        <a href="{% url 'realizar_actividad' primera_actividad.pk %}" class="btn-start">Iniciar Lección</a>
-                    {% else %}
-                        <span style="color: #888; font-size: 14px;">Próximamente</span>
-                    {% endif %}
-                {% endwith %}
-            </div>
-        {% empty %}
-            <p>Aún no hay lecciones registradas para este módulo. Agrégalas desde el <a href="/admin/">Panel de Administración</a>.</p>
-        {% endfor %}
+{% extends 'academia/base.html' %}
+{% load static %}
+{% block title %}{{ modulo.nombre }} | AlfabetizaMX{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'home' %}" data-voice-label="inicio">Inicio</a><span aria-hidden="true">/</span><span>{{ modulo.nombre }}</span></div>
+<section class="detail-hero" data-read-section>
+    <div class="detail-icon" aria-hidden="true">
+        {% if modulo.nombre|lower == 'vocales' %}<img class="detail-module-image" src="{% static 'academia/img/modulos/vocales.webp' %}" alt="">
+        {% elif modulo.nombre|lower == 'sílabas' or modulo.nombre|lower == 'silabas' %}<img class="detail-module-image" src="{% static 'academia/img/modulos/silabas.webp' %}" alt="">
+        {% elif modulo.nombre|lower == 'trazo' %}<img class="detail-module-image" src="{% static 'academia/img/modulos/trazo.webp' %}" alt="">
+        {% elif modulo.nombre|lower == 'números' or modulo.nombre|lower == 'numeros' %}<img class="detail-module-image" src="{% static 'academia/img/modulos/numeros.webp' %}" alt="">
+        {% elif modulo.nombre|lower == 'colores' %}<img class="detail-module-image" src="{% static 'academia/img/modulos/colores.webp' %}" alt="">
+        {% elif modulo.nombre|lower == 'palabras' %}<img class="detail-module-image" src="{% static 'academia/img/modulos/palabras.webp' %}" alt="">
+        {% else %}{{ modulo.icono_visual }}{% endif %}
     </div>
-
-</body>
-</html>
+    <div class="detail-copy"><span class="eyebrow">MÓDULO DE APRENDIZAJE</span><h1>{{ modulo.nombre }}</h1><p>Escucha una lección y practica a tu ritmo.</p><button class="button button-outline-light detail-listen button-icon-audio" type="button" data-speak="Estás en el módulo {{ modulo.nombre }}. Aquí encontrarás {{ modulo.total_lecciones }} lecciones. Escoge una y presiona comenzar para practicar." aria-label="Escuchar guía del módulo" title="Escuchar guía"><img class="audio-icon" src="{% static 'academia/img/icono-escuchar.png' %}" alt=""></button></div>
+    {% if es_admin %}<div class="detail-actions"><a class="button button-light" href="{% url 'crear_leccion' %}?modulo={{ modulo.pk }}">＋ Agregar lección</a><a class="button button-outline-light" href="{% url 'editar_modulo' modulo.pk %}">Editar módulo</a></div>{% endif %}
+</section>
+<section class="section-heading compact" data-read-section><div><h2>Elige una lección</h2><p>{{ modulo.total_lecciones }} lecciones disponibles</p></div></section>
+<div class="lesson-list" data-read-section>
+{% for leccion in modulo.lecciones.all %}
+    <article class="lesson-card lesson-card-accessible">
+        <div class="lesson-index" aria-hidden="true">{{ forloop.counter|stringformat:'02d' }}</div>
+        <div class="lesson-info">
+            <h3>{{ leccion.titulo }}</h3>
+            <button class="button button-audio lesson-listen button-icon-audio" type="button" data-speak="Lección {{ leccion.titulo }}. Nivel {{ leccion.nivel }}. Tiene {{ leccion.total_actividades }} actividades. Presiona comenzar para iniciar." aria-label="Escuchar la lección {{ leccion.titulo }}" title="Escuchar lección"><img class="audio-icon" src="{% static 'academia/img/icono-escuchar.png' %}" alt=""></button>
+            {% if leccion.total_actividades > 1 %}<div class="activity-list" aria-label="Actividades de esta lección">{% for actividad in leccion.actividades.all %}<div class="activity-row"><span class="activity-step-number" aria-hidden="true">{{ forloop.counter }}</span><a href="{% url 'realizar_actividad' actividad.pk %}" data-voice-label="comenzar actividad" data-voice-open="true" aria-label="Comenzar actividad {{ forloop.counter }}" title="Comenzar actividad">▶</a><button type="button" class="icon-audio-button" data-speak="{{ actividad.instruccion_audio }}" aria-label="Escuchar instrucción de la actividad {{ forloop.counter }}" title="Escuchar instrucción"><img class="audio-icon" src="{% static 'academia/img/icono-escuchar.png' %}" alt=""></button>{% if es_admin %}<span class="activity-admin"><a href="{% url 'editar_actividad' actividad.pk %}">Editar</a><a class="danger-link" href="{% url 'eliminar_actividad' actividad.pk %}">Eliminar</a></span>{% endif %}</div>{% endfor %}</div>{% endif %}
+        </div>
+        <div class="lesson-actions">{% if leccion.actividades.first %}<a class="button button-primary button-small" href="{% url 'realizar_actividad' leccion.actividades.first.pk %}" data-voice-label="comenzar" data-voice-open="true">▶ Comenzar</a>{% else %}<span class="status-muted">Sin actividades</span>{% endif %}{% if es_admin %}<a href="{% url 'crear_actividad' %}?leccion={{ leccion.pk }}" class="text-link">+ Actividad</a><a href="{% url 'editar_leccion' leccion.pk %}" class="text-link">Editar</a><a href="{% url 'eliminar_leccion' leccion.pk %}" class="danger-link">Eliminar</a>{% endif %}</div>
+    </article>
+{% empty %}
+    <div class="empty-state"><span aria-hidden="true">📝</span><h3>Esta sección aún no tiene lecciones</h3><p>Las lecciones que agregue el administrador aparecerán aquí.</p>{% if es_admin %}<a class="button button-primary" href="{% url 'crear_leccion' %}?modulo={{ modulo.pk }}">Agregar primera lección</a>{% endif %}</div>
+{% endfor %}
+</div>
+{% endblock %}
